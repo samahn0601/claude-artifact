@@ -1,0 +1,4 @@
+interface:
+  display_name: "스틱맨 개념 삽화"
+  short_description: "글의 핵심 관계를 흑백 스틱맨 SVG 한 장으로 그립니다"
+  default_prompt: "$stickman-svg 초안 작성, 검토, 수정이 반복되는 과정을 블로그용 그림으로 그려 줘."

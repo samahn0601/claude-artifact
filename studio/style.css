@@ -1,0 +1,283 @@
+:root {
+  --ink: #25221f;
+  --muted: #625c55;
+  --line: #d7d0c8;
+  --clay: #a23c23;
+  --paper: #faf8f4;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font:
+    16px/1.55 'Pretendard',
+    'Apple SD Gothic Neo',
+    'Malgun Gothic',
+    sans-serif;
+  word-break: keep-all;
+}
+header,
+main,
+footer {
+  width: min(1376px, 93vw);
+  margin: auto;
+}
+header,
+.bar,
+.logo,
+.aside-head,
+#actions,
+.links,
+footer {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+header,
+footer,
+.aside-head {
+  justify-content: space-between;
+}
+header {
+  height: 88px;
+  border-bottom: 1px solid var(--line);
+}
+.logo {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -1.2px;
+}
+a {
+  color: var(--ink);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  font-weight: 600;
+  font-size: 15px;
+}
+a:hover {
+  color: var(--clay);
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--ink);
+  background: white;
+  min-width: 0;
+  max-width: 100%;
+}
+button,
+select {
+  min-height: 43px;
+  font-size: 15px;
+  padding: 8px 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+button:hover:enabled,
+select:hover {
+  border-color: var(--ink);
+}
+:focus-visible {
+  outline: 3px solid #136f80;
+  outline-offset: 3px;
+}
+.switch {
+  display: flex;
+  gap: 26px;
+  margin: 26px 0 28px;
+}
+.switch button {
+  font-size: 21px;
+  letter-spacing: -0.8px;
+  background: none;
+  color: var(--muted);
+  padding: 0 0 9px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+}
+.switch button[aria-pressed='true'] {
+  border-color: var(--clay);
+  color: var(--clay);
+  font-weight: 800;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(310px, 29%);
+  gap: clamp(22px, 3vw, 50px);
+}
+article {
+  min-width: 0;
+}
+.bar {
+  margin-bottom: 15px;
+}
+#picker {
+  max-width: 56%;
+  text-overflow: ellipsis;
+}
+#mode {
+  margin-left: auto;
+}
+#display {
+  background: #fff;
+  border: 1px solid var(--line);
+  aspect-ratio: 16/9;
+  overflow: hidden;
+  box-shadow: 0 8px 26px #4230230a;
+}
+#drawing,
+iframe {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border: none;
+}
+#drawing {
+  display: grid;
+  place-items: center;
+}
+#drawing svg {
+  display: block;
+  max-height: 100%;
+  width: 100%;
+  height: 100% !important;
+}
+[hidden] {
+  display: none !important;
+}
+#actions {
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+.primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: white;
+}
+.primary:enabled:hover {
+  background: var(--clay);
+}
+#feedback {
+  margin: 14px 0 5px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+#feedback.error {
+  color: #a82b12;
+  font-weight: bold;
+}
+aside {
+  padding-left: clamp(18px, 2.2vw, 40px);
+  border-left: 1px solid var(--line);
+}
+h1 {
+  font-size: 20px;
+  letter-spacing: -0.6px;
+  margin: 0;
+}
+#reset {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  padding: 2px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#fields {
+  max-height: clamp(440px, 43vw, 630px);
+  overflow: auto;
+  padding: 6px 7px 8px;
+  margin: 0 -7px;
+  scrollbar-width: thin;
+}
+label {
+  display: block;
+  font-weight: 650;
+  font-size: 14px;
+  margin-bottom: 14px;
+}
+input,
+textarea {
+  font-size: 16px;
+  display: block;
+  margin-top: 5px;
+  padding: 9px 11px;
+  line-height: 1.5;
+  width: 100%;
+  resize: vertical;
+  font-weight: 450;
+}
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 37px;
+  padding: 24px 0 37px;
+  color: var(--muted);
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+.links {
+  gap: 23px;
+  flex-wrap: wrap;
+}
+@media (max-width: 860px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+  .switch {
+    margin: 19px 0;
+  }
+  .switch button {
+    font-size: 18px;
+  }
+  header {
+    height: 70px;
+  }
+  .logo {
+    font-size: 20px;
+  }
+  aside {
+    border: 0;
+    padding: 0;
+  }
+  #fields {
+    max-height: none;
+  }
+  .bar {
+    gap: 6px;
+  }
+  button,
+  select {
+    padding: 7px 10px;
+    font-size: 14px;
+  }
+  .bar button {
+    min-width: 38px;
+  }
+  #actions {
+    gap: 6px;
+    margin-top: 13px;
+  }
+  #picker {
+    flex: 1;
+  }
+  .links {
+    gap: 13px;
+  }
+  footer {
+    margin-top: 20px;
+  }
+}

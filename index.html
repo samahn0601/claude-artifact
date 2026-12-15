@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Claude 아티팩트 갤러리 · HONGS LAB</title>
-<meta name="description" content="Claude 아티팩트로 만든 디자인 시스템·슬라이드 디자인·책 삽화 작업물 모음">
+<title>슬라이드와 삽화 · samahn0601 포크</title>
+<meta name="description" content="오프라인 체험판과 강의 슬라이드·스틱맨 삽화 스킬을 제공합니다.">
 <style>
   :root { --bg:#fdfcfa; --card:#f7f2ec; --line:#e2dcd6; --ink:#1f1d1b; --soft:#4a4540; --muted:#6b655f; --accent:#c9654d; --accent-deep:#b0523c; }
   * { box-sizing:border-box; margin:0; }
@@ -16,7 +16,7 @@
   nav { max-width:1120px; margin:0 auto; padding:8px 24px 24px; display:flex; gap:8px; flex-wrap:wrap; }
   nav button { font:inherit; font-size:15px; padding:8px 16px; border:1px solid var(--line); background:transparent; color:var(--soft); cursor:pointer; }
   nav button[aria-pressed="true"] { background:var(--ink); border-color:var(--ink); color:var(--bg); }
-  main { max-width:1120px; margin:0 auto; padding:0 24px 80px; display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:24px; }
+  main { max-width:1120px; margin:0 auto; padding:0 24px 80px; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr)); gap:24px; }
   .work { background:var(--card); display:flex; flex-direction:column; text-decoration:none; color:inherit; }
   .thumb { position:relative; aspect-ratio:16/9; background:var(--line); overflow:hidden; }
   .thumb img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; transition:opacity .25s; }
@@ -27,6 +27,8 @@
   .thumb .dots button::before { content:""; width:8px; height:8px; background:var(--muted); opacity:.5; }
   .thumb .dots button[aria-pressed="true"]::before { background:var(--accent); opacity:1; }
   @media (prefers-reduced-motion: reduce) { .thumb img { transition:none; } }
+  header a { color:var(--accent-deep); }
+  .item[data-kind="skills"] .thumb img {object-fit:contain;background:#faf8f4}
   .work .body { padding:20px 24px 24px; display:flex; flex-direction:column; gap:8px; }
   .work .cat { font-size:13px; color:var(--accent-deep); }
   .work h2 { font-size:20px; line-height:1.35; word-break:keep-all; }
@@ -46,12 +48,13 @@
 <body>
 <header>
   <div class="bar"></div>
-  <h1>Claude 아티팩트 갤러리</h1>
-  <p>Claude 아티팩트로 만든 디자인 시스템, 슬라이드 디자인, 책 삽화를 모아 주기적으로 발행합니다.</p>
+  <h1>강의 슬라이드와 스틱맨 삽화</h1>
+  <p>HONGS LAB의 두 디자인 시스템을 참고해 만든 독립 스킬입니다.</p>
+  <p><a href="downloads/studio-v2.html">체험판 열기 →</a>　<a href="downloads/studio-v2.html" download>오프라인 저장 ↓</a></p>
 </header>
 <nav id="filters" aria-label="카테고리"></nav>
 <main id="works"><p class="empty">불러오는 중입니다.</p></main>
-<footer>홍순성 · HONGS LAB · <a href="https://github.com/methylo/claude-artifact">저장소</a> · <a href="https://github.com/methylo/claude-artifact/blob/main/CHANGELOG.md">발행 기록</a></footer>
+<footer>원본 디자인 · 홍순성 HONGS LAB · <a href="https://github.com/methylo/claude-artifact">원본 저장소</a> · <a href="https://github.com/samahn0601/claude-artifact">포크</a> · <a href="https://github.com/samahn0601/claude-artifact/blob/main/CHANGELOG.md">발행 기록</a></footer>
 <script>
 (async () => {
   const res = await fetch('works.json');
@@ -78,13 +81,13 @@
   function actions(w) {
     const links = [];
     if (w.download) links.push(`<a class="primary" href="${esc(w.download)}">ZIP 다운로드</a>`);
-    if (w.install) links.push(`<a href="https://github.com/methylo/claude-artifact/blob/main/${esc(w.install)}">설치 방법</a>`);
+    if (w.install) links.push(`<a href="https://github.com/samahn0601/claude-artifact/blob/main/${esc(w.install)}">설치 방법</a>`);
     return links.length ? `<div class="actions">${links.join('')}</div>` : '';
   }
   function render() {
     const list = works.filter(w => current === 'all' || w.category === current);
     main.innerHTML = list.length ? list.map(w => `
-      <div class="item"><a class="work" href="https://github.com/methylo/claude-artifact/tree/main/${esc(w.path)}">
+      <div class="item" data-kind="${esc(w.category)}"><a class="work" href="https://github.com/samahn0601/claude-artifact/tree/main/${esc(w.path)}">
         ${thumb(w)}
         <div class="body">
           <span class="cat">${esc(catName[w.category] || w.category)}</span>
@@ -94,7 +97,7 @@
         </div>
       </a>${actions(w)}</div>`).join('') : '<p class="empty">아직 발행한 작업물이 없습니다.</p>';
   }
-  const tabs = [{id:'all', name:'전체'}, ...data.categories];
+  const tabs = [{id:'all', name:'전체'}, ...data.categories.filter(c => works.some(w => w.category === c.id))];
   nav.innerHTML = tabs.map(t => `<button type="button" data-id="${t.id}" aria-pressed="${t.id === current}">${esc(t.name)}</button>`).join('');
   nav.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;

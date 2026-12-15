@@ -1,0 +1,1962 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src 'self' blob:; base-uri 'none'">
+<title>슬라이드와 삽화 · 두 스킬 체험판</title>
+<style>
+:root {
+  --ink: #25221f;
+  --muted: #625c55;
+  --line: #d7d0c8;
+  --clay: #a23c23;
+  --paper: #faf8f4;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font:
+    16px/1.55 'Pretendard',
+    'Apple SD Gothic Neo',
+    'Malgun Gothic',
+    sans-serif;
+  word-break: keep-all;
+}
+header,
+main,
+footer {
+  width: min(1376px, 93vw);
+  margin: auto;
+}
+header,
+.bar,
+.logo,
+.aside-head,
+#actions,
+.links,
+footer {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+header,
+footer,
+.aside-head {
+  justify-content: space-between;
+}
+header {
+  height: 88px;
+  border-bottom: 1px solid var(--line);
+}
+.logo {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -1.2px;
+}
+a {
+  color: var(--ink);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  font-weight: 600;
+  font-size: 15px;
+}
+a:hover {
+  color: var(--clay);
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--ink);
+  background: white;
+  min-width: 0;
+  max-width: 100%;
+}
+button,
+select {
+  min-height: 43px;
+  font-size: 15px;
+  padding: 8px 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+button:hover:enabled,
+select:hover {
+  border-color: var(--ink);
+}
+:focus-visible {
+  outline: 3px solid #136f80;
+  outline-offset: 3px;
+}
+.switch {
+  display: flex;
+  gap: 26px;
+  margin: 26px 0 28px;
+}
+.switch button {
+  font-size: 21px;
+  letter-spacing: -0.8px;
+  background: none;
+  color: var(--muted);
+  padding: 0 0 9px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+}
+.switch button[aria-pressed='true'] {
+  border-color: var(--clay);
+  color: var(--clay);
+  font-weight: 800;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(310px, 29%);
+  gap: clamp(22px, 3vw, 50px);
+}
+article {
+  min-width: 0;
+}
+.bar {
+  margin-bottom: 15px;
+}
+#picker {
+  max-width: 56%;
+  text-overflow: ellipsis;
+}
+#mode {
+  margin-left: auto;
+}
+#display {
+  background: #fff;
+  border: 1px solid var(--line);
+  aspect-ratio: 16/9;
+  overflow: hidden;
+  box-shadow: 0 8px 26px #4230230a;
+}
+#drawing,
+iframe {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border: none;
+}
+#drawing {
+  display: grid;
+  place-items: center;
+}
+#drawing svg {
+  display: block;
+  max-height: 100%;
+  width: 100%;
+  height: 100% !important;
+}
+[hidden] {
+  display: none !important;
+}
+#actions {
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+.primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: white;
+}
+.primary:enabled:hover {
+  background: var(--clay);
+}
+#feedback {
+  margin: 14px 0 5px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+#feedback.error {
+  color: #a82b12;
+  font-weight: bold;
+}
+aside {
+  padding-left: clamp(18px, 2.2vw, 40px);
+  border-left: 1px solid var(--line);
+}
+h1 {
+  font-size: 20px;
+  letter-spacing: -0.6px;
+  margin: 0;
+}
+#reset {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  padding: 2px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#fields {
+  max-height: clamp(440px, 43vw, 630px);
+  overflow: auto;
+  padding: 6px 7px 8px;
+  margin: 0 -7px;
+  scrollbar-width: thin;
+}
+label {
+  display: block;
+  font-weight: 650;
+  font-size: 14px;
+  margin-bottom: 14px;
+}
+input,
+textarea {
+  font-size: 16px;
+  display: block;
+  margin-top: 5px;
+  padding: 9px 11px;
+  line-height: 1.5;
+  width: 100%;
+  resize: vertical;
+  font-weight: 450;
+}
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 37px;
+  padding: 24px 0 37px;
+  color: var(--muted);
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+.links {
+  gap: 23px;
+  flex-wrap: wrap;
+}
+@media (max-width: 860px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+  .switch {
+    margin: 19px 0;
+  }
+  .switch button {
+    font-size: 18px;
+  }
+  header {
+    height: 70px;
+  }
+  .logo {
+    font-size: 20px;
+  }
+  aside {
+    border: 0;
+    padding: 0;
+  }
+  #fields {
+    max-height: none;
+  }
+  .bar {
+    gap: 6px;
+  }
+  button,
+  select {
+    padding: 7px 10px;
+    font-size: 14px;
+  }
+  .bar button {
+    min-width: 38px;
+  }
+  #actions {
+    gap: 6px;
+    margin-top: 13px;
+  }
+  #picker {
+    flex: 1;
+  }
+  .links {
+    gap: 13px;
+  }
+  footer {
+    margin-top: 20px;
+  }
+}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><svg viewBox="0 0 50 42" width="42" height="38" aria-hidden="true">
+    <path d="M2 10L30 2L40 33L12 41Z" fill="#a43b24"/>
+    <path d="M14 6H46V38H14Z" fill="#272522"/>
+    <circle cx="30" cy="22" r="8" fill="#fbf9f5"/>
+  </svg><span>슬라이드와 삽화</span></div>
+  <a href="https://github.com/samahn0601/claude-artifact" rel="noreferrer" target="_blank">GitHub ↗</a>
+</header>
+<main>
+  <div class="switch" role="group" aria-label="스킬 선택">
+    <button id="slides" aria-pressed="true">강의 슬라이드</button>
+    <button id="ink" aria-pressed="false">스틱맨 삽화</button>
+  </div>
+  <div class="workspace">
+    <article>
+      <div class="bar">
+        <button id="back" aria-label="이전 예시">←</button>
+        <select id="picker" aria-label="예시 선택"></select>
+        <button id="forward" aria-label="다음 예시">→</button>
+        <select id="mode" aria-label="색상 또는 크기"></select>
+      </div>
+      <div id="display">
+        <iframe title="발표 미리보기" id="frame" sandbox="allow-scripts"></iframe>
+        <div id="drawing" hidden></div>
+      </div>
+      <div id="actions">
+        <button class="primary" id="save">발표 HTML 저장</button>
+        <button id="png">PNG 저장</button>
+        <button id="attach">발표에 넣기</button>
+        <button id="json">원고 저장</button>
+      </div>
+      <p id="feedback" role="status"></p>
+    </article>
+    <aside>
+      <div class="aside-head"><h1 id="editTitle">문구 편집</h1><button id="reset">예시 복원</button></div>
+      <div id="fields"></div>
+    </aside>
+  </div>
+</main>
+<footer>
+  <div>수정한 내용은 이 창에만 남습니다. 닫기 전에 파일을 저장하세요.</div>
+  <div class="links">
+  <a href="https://github.com/samahn0601/claude-artifact/raw/main/downloads/terracotta-slides-v2.zip">슬라이드 스킬 ZIP ↓</a>
+  <a href="https://github.com/samahn0601/claude-artifact/raw/main/downloads/stickman-svg-v2.zip">삽화 스킬 ZIP ↓</a>
+  </div>
+</footer>
+<script>
+/* One validated scene for the browser, print and editable PowerPoint. */
+(function (root, factory) {
+  if (typeof module === 'object') module.exports = factory();
+  else root.Lecture = factory();
+})(globalThis, function () {
+  'use strict';
+  const themes = {
+    clay: {
+      ink: '25211E',
+      paper: 'FFFCF7',
+      muted: '615951',
+      soft: 'F2EAE1',
+      accent: 'A84028',
+      pale: 'F9E0D3',
+      bright: 'FFAB86',
+      rule: 'CEBFB0',
+    },
+    sea: {
+      ink: '112E38',
+      paper: 'FAFDFC',
+      muted: '425965',
+      soft: 'E4F0EF',
+      accent: '006861',
+      pale: 'C9EBE4',
+      bright: '75EDD7',
+      rule: 'ACC7C5',
+    },
+    mono: {
+      ink: '151515',
+      paper: 'FFFFFF',
+      muted: '515151',
+      soft: 'F2F2F2',
+      accent: '383838',
+      pale: 'E2E2E2',
+      bright: 'F3F3F3',
+      rule: 'B4B4B4',
+    },
+  };
+  const types = {
+    cover: '표지',
+    section: '장 구분',
+    compare: '대조',
+    steps: '단계',
+    timeline: '시간축',
+    matrix: '2×2',
+    list: '핵심 목록',
+    practice: '실습',
+    quote: '한 문장',
+    metric: '핵심 수치',
+    bar: '막대그래프',
+    line: '추이',
+    table: '표',
+    figure: '그림과 해설',
+    closing: '마무리',
+  };
+  const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  const pad = (n) => String(n).padStart(2, '0');
+  const num = (n) => new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 6 }).format(n);
+  const width = (str) =>
+    Array.from(str).reduce(
+      (a, c) =>
+        a +
+        (c === ' '
+          ? 0.32
+          : /[il.,:!|'’]/.test(c)
+            ? 0.36
+            : /[a-z0-9]/.test(c)
+              ? 0.63
+              : /[A-Z]/.test(c)
+                ? 0.8
+                : 1),
+      0,
+    );
+  function check(condition, reason) {
+    if (!condition) throw Error(reason);
+  }
+  function fields(d, keys) {
+    check(d && typeof d === 'object' && !Array.isArray(d), '각 입력은 JSON 객체여야 합니다.');
+    for (const k of Object.keys(d)) check(keys.includes(k), '알 수 없는 항목 ' + k);
+  }
+  function word(s, field) {
+    check(
+      typeof s === 'string' &&
+        s.trim() &&
+        !/[\x00-\x09\x0b-\x1f\ufffe\uffff]/.test(s) &&
+        s.length <= 4000,
+      field + '에 문구를 넣으세요.',
+    );
+    return s.trim();
+  }
+  function wrap(s, room) {
+    const result = [];
+    for (const paragraph of s.split('\n')) {
+      // Balance ragged edges without chopping Korean words or a number and its unit.
+      const words = paragraph.trim().split(/ +/);
+      if (words.some((w) => width(w) > room)) return null;
+      const cost = Array(words.length + 1).fill(Infinity),
+        next = [];
+      cost[words.length] = 0;
+      for (let i = words.length - 1; i >= 0; i--) {
+        let used = 0;
+        for (let j = i; j < words.length; j++) {
+          used += width(words[j]) + (j > i ? 0.32 : 0);
+          if (used > room) break;
+          const score = (room - used) ** 2 + cost[j + 1];
+          if (score <= cost[i]) {
+            cost[i] = score;
+            next[i] = j + 1;
+          }
+        }
+      }
+      for (let i = 0; i < words.length; i = next[i]) result.push(words.slice(i, next[i]).join(' '));
+    }
+    return result;
+  }
+  function fit(s, w, h, big, small) {
+    for (let fs = big; fs >= small; fs--) {
+      if (width(s) > (w * h) / (fs * fs)) continue;
+      const lines = wrap(s, w / (fs * 1.055));
+      if (lines && lines.length * fs * 1.29 <= h) return { text: lines.join('\n'), size: fs };
+    }
+    throw Error('글이 칸을 넘습니다. 문장을 줄이거나 장을 나누세요. “' + s.slice(0, 38) + '”');
+  }
+  function compile(deck, images = {}) {
+    fields(deck, ['title', 'audience', 'author', 'theme', 'slides']);
+    const theme = deck.theme ?? 'clay';
+    check(typeof theme === 'string' && own(themes, theme), 'theme은 clay, sea, mono 중 하나입니다.');
+    const title = word(deck.title, 'title'),
+      audience = word(deck.audience, 'audience');
+    const author = deck.author === undefined ? '' : word(deck.author, 'author');
+    check(Array.isArray(deck.slides) && deck.slides.length >= 1, 'slides 배열에 발표 내용을 넣으세요.');
+    let part = 0,
+      section = '';
+    const slides = deck.slides.map((s, index) => {
+      try {
+        const { type } = s;
+        check(
+          typeof type === 'string' && own(types, type),
+          'type을 확인하세요. ' + Object.keys(types).join(', '),
+        );
+        const extra = {
+          cover: ['body'],
+          section: ['body'],
+          quote: ['body'],
+          closing: ['body'],
+          metric: ['value', 'body'],
+          matrix: ['items', 'axes'],
+          compare: ['items'],
+          steps: ['items'],
+          timeline: ['items'],
+          list: ['items'],
+          practice: ['body', 'items'],
+          figure: ['image', 'alt', 'body'],
+          table: ['rows'],
+          line: ['labels', 'values', 'unit'],
+          bar: ['labels', 'values', 'unit'],
+        };
+        fields(s, [
+          'type',
+          'section',
+          'title',
+          'notes',
+          'source',
+          'example',
+          'takeaway',
+          ...extra[type],
+        ]);
+        if (s.section !== undefined) section = word(s.section, 'section');
+        if (type === 'section') part++;
+        const heading = word(s.title, 'title');
+        const notes = s.notes === undefined ? '' : word(s.notes, 'notes');
+        const source = s.source === undefined ? '' : word(s.source, 'source');
+        if (s.example !== undefined)
+          check(typeof s.example === 'boolean', 'example은 true 또는 false입니다.');
+        if (source)
+          check(
+            !/^(미확인|미상|미정|없음|예시|출처 없음|TBD|TODO|unknown|N\/A|[-?]+)$/i.test(source),
+            'source에 확인 가능한 자료명을 넣으세요.',
+          );
+        const claims = [heading, s.body, s.takeaway, s.items, s.rows, s.alt].flat(3).join(' ');
+        if (
+          ['bar', 'line', 'metric'].includes(type) ||
+          (type === 'table' &&
+            Array.isArray(s.rows) &&
+            s.rows.slice(1).some((r) => Array.isArray(r) && r.some((v) => /^[+-]?[0-9,.]+$/.test(v)))) ||
+          /\d\s*(?:%|％|배|만\s*원|억|건|명|달러|포인트)/.test(claims)
+        )
+          check(
+            source || s.example === true,
+            '수치의 source를 명시하세요. 실제로 가상 자료인 경우에만 example을 true로 표시하세요.',
+          );
+        const evidence = [s.example ? '가상 예시' : '', source ? '출처  ' + source : '']
+          .filter(Boolean)
+          .join('   ·   ');
+        const dark = type === 'closing',
+          bg = dark ? 'ink' : type === 'section' ? 'soft' : 'paper';
+        const fg = dark ? 'paper' : 'ink',
+          sub = dark ? 'soft' : 'muted',
+          accent = dark ? 'bright' : 'accent';
+        const nodes = [];
+        const box = (x, y, w, h, color, kind = 'rect') => nodes.push({ kind, x, y, w, h, color });
+        const dot = (x, y, d, color) => box(x, y, d, d, color, 'circle');
+        function txt(role, value, x, y, w, h, big, small, weight = 500, color = fg, align = 'left') {
+          const str = word(value, role),
+            fitText = fit(str, w, h, big, small);
+          nodes.push({ kind: 'text', role, copy: str, ...fitText, x, y, w, h, weight, color, align });
+        }
+        const items = (lo, hi) => {
+          check(
+            Array.isArray(s.items) && s.items.length >= lo && s.items.length <= hi,
+            'items에는 ' + (lo === hi ? lo : lo + '~' + hi) + '쌍이 필요합니다.',
+          );
+          return s.items.map((pair) => {
+            check(
+              Array.isArray(pair) && pair.length === 2,
+              'items의 각 항목은 [이름, 설명] 형식입니다.',
+            );
+            return pair.map((a) => word(a, 'items'));
+          });
+        };
+        const label = section || (type === 'cover' ? audience : title);
+        const hero = ['cover', 'closing', 'quote', 'section'].includes(type);
+        txt('section', label, 94, 54, 1380, 50, 27, 23, 700, accent);
+        if (!hero) txt('title', heading, 90, 119, 1420, 100, 62, 40, 800);
+        if (!hero && s.takeaway) {
+          box(94, 724, 1412, 2, 'rule');
+          txt('takeaway', s.takeaway, 94, 738, 1412, 66, 33, 25, 700);
+        }
+        if (hero)
+          check(
+            s.takeaway === undefined,
+            '표지, 장 구분, 한 문장, 마무리에는 takeaway 대신 body를 쓰세요.',
+          );
+        if (type === 'cover') {
+          // A bound notebook: the pages deliberately overlap.
+          box(1036, 0, 564, 900, 'ink');
+          for (let i = 0; i < 3; i++) {
+            const x = 1114 + 45 * i,
+              y = 165 + 56 * i;
+            box(x, y, 307, 387, ['accent', 'bright', 'paper'][i]);
+          }
+          for (let i = 0; i < 4; i++) dot(1228, 315 + i * 91, 18, 'ink');
+          box(1284, 359, 171, 15, 'ink');
+          box(1284, 401, 129, 15, 'ink');
+          box(1284, 537, 80, 80, 'accent', 'circle');
+          txt('title', heading, 88, 213, 899, 332, 102, 60, 800);
+          txt('body', s.body, 94, 556, 875, 135, 39, 28, 500, 'muted');
+          if (author) txt('author', author, 94, 728, 870, 57, 29, 23, 700);
+        } else if (type === 'section') {
+          txt('part', pad(part), 77, 191, 512, 428, 309, 170, 800, 'accent');
+          txt('title', heading, 617, 211, 890, 266, 73, 48, 800);
+          txt('body', s.body, 620, 492, 870, 181, 38, 28, 500, 'muted');
+        } else if (type === 'closing' || type === 'quote') {
+          if (type === 'quote') txt('mark', '“', 88, 133, 170, 171, 132, 105, 800, 'accent');
+          else {
+            for (let i = 0; i < 3; i++) dot(96 + i * 51, 196, 30, i === 2 ? 'bright' : 'muted');
+          }
+          txt('title', heading, 88, 279, 1412, 302, 91, 54, 800);
+          txt('body', s.body, 94, 600, 1380, 144, 38, 28, 500, accent);
+        } else if (type === 'compare') {
+          items(2, 2).forEach(([a, b], i) => {
+            const x = 94 + i * 724;
+            box(x, 274, 688, 389, i ? 'pale' : 'soft');
+            txt('label', a, x + 44, 313, 602, 75, 36, 27, 700, i ? 'accent' : 'muted');
+            txt('detail', b, x + 44, 405, 600, 215, 48, 30, 700);
+          });
+        } else if (type === 'steps' || type === 'timeline') {
+          const rows = items(3, 5),
+            w = 1412 / rows.length;
+          box(114, 350, 1412 - w, 4, 'rule');
+          rows.forEach(([a, b], i) => {
+            const x = 94 + i * w,
+              last = i === rows.length - 1;
+            txt(
+              'index',
+              type === 'timeline' ? a : pad(i + 1),
+              x,
+              246,
+              w - 26,
+              76,
+              43,
+              24,
+              700,
+              last ? 'accent' : 'muted',
+            );
+            dot(x, 332, 40, last ? 'accent' : 'ink');
+            if (type === 'steps')
+              txt('label', a, x, 403, w - 25, 98, 44, 28, 800, last ? 'accent' : 'ink');
+            txt(
+              'detail',
+              b,
+              x,
+              type === 'steps' ? 515 : 411,
+              w - 34,
+              type === 'steps' ? 158 : 221,
+              type === 'steps' ? 32 : 39,
+              26,
+              500,
+              'muted',
+            );
+          });
+        } else if (type === 'list' || type === 'practice') {
+          const exercise = type === 'practice',
+            rows = items(2, exercise ? 3 : 5);
+          const h = 420 / rows.length;
+          if (exercise) {
+            box(94, 253, 654, 425, 'ink');
+            txt('body', s.body, 141, 288, 560, 352, 48, 32, 700, 'paper');
+          }
+          rows.forEach(([a, b], i) => {
+            const y = 257 + i * h;
+            if (i) box(exercise ? 806 : 94, y - 1, exercise ? 700 : 1412, 2, 'rule');
+            if (!exercise) txt('index', pad(i + 1), 94, y, 105, h, 36, 26, 700, 'accent');
+            txt(
+              'label',
+              a,
+              exercise ? 806 : 222,
+              y,
+              exercise ? 167 : 401,
+              h - 6,
+              exercise ? 32 : 37,
+              26,
+              700,
+              exercise ? 'accent' : 'ink',
+            );
+            txt('detail', b, exercise ? 997 : 660, y, exercise ? 507 : 843, h - 6, 32, 25, 500, 'muted');
+          });
+        } else if (type === 'matrix') {
+          check(
+            Array.isArray(s.axes) && s.axes.length === 4,
+            'axes에 왼쪽 열, 오른쪽 열, 위 행, 아래 행 이름을 넣으세요.',
+          );
+          s.axes.forEach((a, i) =>
+            i < 2
+              ? txt('axis', a, 337 + 592 * i, 230, 575, 58, 31, 23, 700, 'muted', 'center')
+              : txt('axis', a, 93, 304 + (i - 2) * 196, 217, 176, 31, 23, 700, 'muted'),
+          );
+          items(4, 4).forEach(([a, b], i) => {
+            const x = 337 + (i % 2) * 592,
+              y = 305 + Math.floor(i / 2) * 196;
+            box(x, y, 575, 178, i === 3 ? 'pale' : 'soft');
+            txt('label', a, x + 28, y + 15, 518, 61, 34, 26, 700);
+            txt('detail', b, x + 28, y + 82, 518, 78, 29, 24, 500, 'muted');
+          });
+        } else if (type === 'metric') {
+          txt('value', s.value, 86, 273, 675, 340, 178, 83, 800, 'accent');
+          txt('body', s.body, 808, 286, 683, 329, 44, 29, 600);
+        } else if (type === 'bar' || type === 'line') {
+          const labels = s.labels,
+            values = s.values,
+            unit = word(s.unit, 'unit');
+          check(
+            Array.isArray(labels) &&
+              labels.length >= 2 &&
+              labels.length <= (type === 'bar' ? 6 : 8) &&
+              Array.isArray(values) &&
+              values.length === labels.length,
+            'labels와 values의 길이를 같게 맞추세요. 막대는 2~6개, 선은 2~8개입니다.',
+          );
+          check(width(unit) <= 5 && !/[\n"&<>]/.test(unit), '단위는 짧게 쓰세요.');
+          labels.forEach((x) =>
+            check(
+              width(word(x, 'labels')) <= (type === 'bar' ? 9 : 6) && !x.includes('\n'),
+              '축 이름을 줄여 주세요.',
+            ),
+          );
+          check(
+            new Set(labels).size === labels.length,
+            '축 이름이 중복됩니다. 시점이나 범주를 구분하세요.',
+          );
+          for (const v of values)
+            check(
+              Number.isFinite(v) && Math.abs(v) <= 999999999 && Number(v.toFixed(6)) === v,
+              '수치는 단위를 조정해 소수점 여섯 자리까지 입력하세요.',
+            );
+          check(
+            type === 'line' || values.every((v) => v >= 0),
+            '음수 막대는 표 또는 순서가 있는 선그래프를 사용하세요.',
+          );
+          check(
+            values.every(
+              (v) => width(num(v) + unit) <= (type === 'bar' ? 9 : 1400 / labels.length / 30),
+            ),
+            '값과 단위가 너무 깁니다. 단위를 바꾸거나 표를 사용하세요.',
+          );
+          nodes.push({
+            kind: 'chart',
+            chart: type,
+            labels,
+            values,
+            unit,
+            x: 94,
+            y: 252,
+            w: 1412,
+            h: 428,
+          });
+        } else if (type === 'table') {
+          const rows = s.rows;
+          check(
+            Array.isArray(rows) &&
+              rows.length >= 2 &&
+              rows.length <= 6 &&
+              Array.isArray(rows[0]) &&
+              rows[0].length >= 2 &&
+              rows[0].length <= 5,
+            '표는 머리글 포함 2~6행, 2~5열입니다.',
+          );
+          const columns = rows[0].length;
+          for (const row of rows) {
+            check(Array.isArray(row) && row.length === columns, '각 행의 열 수를 맞추세요.');
+            row.forEach((c) =>
+              check(
+                !word(c, 'rows').includes('\n') && width(c) < (1412 / columns - 50) / 30,
+                '표의 문구를 줄이거나 열을 나누세요. ' + c,
+              ),
+            );
+          }
+          nodes.push({ kind: 'table', rows, x: 94, y: 264, w: 1412, h: 403 });
+        } else if (type === 'figure') {
+          const name = word(s.image, 'image'),
+            alt = word(s.alt, 'alt');
+          check(own(images, name), '같은 폴더에서 그림을 찾을 수 없습니다. ' + name);
+          const img = images[name];
+          check(
+            /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(img.data) && img.w > 0 && img.h > 0,
+            'PNG 이미지를 확인하세요.',
+          );
+          const ratio = Math.min(850 / img.w, 477 / img.h);
+          nodes.push({
+            kind: 'image',
+            data: img.data,
+            alt,
+            x: 94 + (850 - img.w * ratio) / 2,
+            y: 226 + (477 - img.h * ratio) / 2,
+            w: img.w * ratio,
+            h: img.h * ratio,
+          });
+          txt('body', s.body, 1002, 258, 495, 402, 42, 28, 600);
+        }
+        if (evidence)
+          txt('evidence', evidence, 94, 816, type === 'cover' ? 883 : 1220, 48, 24, 21, 500, sub);
+        if (type !== 'cover')
+          txt(
+            'page',
+            pad(index + 1) + ' / ' + pad(deck.slides.length),
+            1332,
+            816,
+            174,
+            48,
+            24,
+            21,
+            500,
+            sub,
+            'right',
+          );
+        for (const o of nodes)
+          check(
+            [o.x, o.y, o.w, o.h].every(Number.isFinite) &&
+              o.x >= 0 &&
+              o.y >= 0 &&
+              o.x + o.w <= 1600.01 &&
+              o.y + o.h <= 900.01,
+            '캔버스를 벗어난 요소가 있습니다. ' + o.kind,
+          );
+        return { type, heading, section: label, notes, bg, nodes };
+      } catch (e) {
+        throw Error(index + 1 + '장 · ' + e.message);
+      }
+    });
+    return { title, author, audience, theme, colors: themes[theme], slides };
+  }
+  return { types, themes, compile, num };
+});
+
+(function (root, factory) {
+  if (typeof module === 'object') module.exports = factory(require('./deck.js'));
+  else root.LectureWeb = factory(root.Lecture);
+})(globalThis, function (deck) {
+  'use strict';
+  const { num } = deck;
+  const esc = (s) =>
+    s.replace(
+      /[&<>"']/g,
+      (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+    );
+  const rect = (o) => 'left:' + o.x + 'px;top:' + o.y + 'px;width:' + o.w + 'px;height:' + o.h + 'px;';
+  function chart(o, c) {
+    const { values: vs, labels, unit } = o,
+      n = vs.length;
+    const max = Math.max(...vs, 0),
+      min = Math.min(...vs, 0);
+    const desc = labels.map((s, i) => s + ' ' + num(vs[i]) + unit).join(', ');
+    const text = (x, y, t, align = 'middle', fill = c.ink) =>
+      '<text x="' +
+      x +
+      '" y="' +
+      y +
+      '" font-weight="600" font-size="27" text-anchor="' +
+      align +
+      '" fill="#' +
+      fill +
+      '">' +
+      esc(t) +
+      '</text>';
+    const parts = [];
+    if (o.chart === 'bar') {
+      const h = o.h / n;
+      vs.forEach((v, i) => {
+        const x = 313,
+          y = h * (i + 0.5),
+          w = (v / (max || 1)) * 807;
+        parts.push(text(0, y + 9, labels[i], 'start'));
+        if (v)
+          parts.push(
+            '<rect x="' +
+              x +
+              '" y="' +
+              (y - h * 0.25) +
+              '" width="' +
+              w +
+              '" height="' +
+              h * 0.5 +
+              '" fill="#' +
+              (i === n - 1 ? c.accent : c.muted) +
+              '"/>',
+          );
+        parts.push(text(x + w + 20, y + 9, num(v) + unit, 'start'));
+      });
+    } else {
+      const Y = (v) => 338 - (269 * (v - min)) / (max - min || 1);
+      const points = vs.map((v, i) => [((i + 0.5) * o.w) / n, Y(v)]);
+      parts.push('<path d="M5 ' + Y(0) + 'h1399" stroke="#' + c.rule + '" stroke-width="3"/>');
+      parts.push(
+        '<polyline points="' +
+          points.map((p) => p.join(',')).join(' ') +
+          '" fill="none" stroke="#' +
+          c.accent +
+          '" stroke-width="7" stroke-linejoin="round"/>',
+      );
+      points.forEach(([x, y], i) => {
+        parts.push('<circle cx="' + x + '" cy="' + y + '" r="11" fill="#' + c.accent + '"/>');
+        parts.push(text(x, y - 25, num(vs[i]) + unit), text(x, 403, labels[i], 'middle', c.muted));
+      });
+    }
+    return (
+      '<svg role="img" aria-label="' +
+      esc(desc) +
+      '" style="' +
+      rect(o) +
+      '" viewBox="0 0 1412 428"><title>' +
+      esc(desc) +
+      '</title>' +
+      parts.join('') +
+      '</svg>'
+    );
+  }
+  function node(o, c) {
+    if (o.kind === 'chart') return chart(o, c);
+    if (o.kind === 'image')
+      return '<img style="' + rect(o) + '" alt="' + esc(o.alt) + '" src="' + o.data + '">';
+    if (o.kind === 'table')
+      return (
+        '<table style="' +
+        rect(o) +
+        '">' +
+        o.rows
+          .map(
+            (row, i) =>
+              '<tr>' +
+              row
+                .map((s) => (i ? '<td>' + esc(s) + '</td>' : '<th scope="col">' + esc(s) + '</th>'))
+                .join('') +
+              '</tr>',
+          )
+          .join('') +
+        '</table>'
+      );
+    if (o.kind !== 'text')
+      return (
+        '<i aria-hidden="true" style="' +
+        rect(o) +
+        'background:#' +
+        c[o.color] +
+        (o.kind === 'circle' ? ';border-radius:50%' : '') +
+        '"></i>'
+      );
+    const tag = o.role === 'title' ? 'h2' : 'p';
+    return (
+      '<' +
+      tag +
+      ' data-role="' +
+      o.role +
+      '" style="' +
+      rect(o) +
+      'font-size:' +
+      o.size +
+      'px;font-weight:' +
+      o.weight +
+      ';text-align:' +
+      o.align +
+      ';color:#' +
+      c[o.color] +
+      '"><span>' +
+      esc(o.text) +
+      '</span></' +
+      tag +
+      '>'
+    );
+  }
+  function slide(s, c, i) {
+    // Keep the conclusion after the evidence in the DOM, regardless of paint order.
+    const ordered = s.nodes.slice().sort((a, b) => order(a) - order(b));
+    function order(o) {
+      return { takeaway: 1, evidence: 2, page: 3 }[o.role] || 0;
+    }
+    return (
+      '<section class="slide" aria-label="' +
+      (i + 1) +
+      '장" style="background:#' +
+      c[s.bg] +
+      '">' +
+      ordered.map((o) => node(o, c)).join('') +
+      '</section>'
+    );
+  }
+  function player() {
+    const $ = (id) => document.getElementById(id);
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    let page = 0;
+    const setScale = () => {
+      const k = Math.min($('stage').clientWidth / 1600, $('stage').clientHeight / 900);
+      $('stage').style.setProperty('--k', k);
+    };
+    function show(i) {
+      page = Math.max(0, Math.min(slides.length - 1, i));
+      slides.forEach((s, j) => {
+        s.hidden = j !== page;
+      });
+      $('status').textContent = page + 1 + ' / ' + slides.length;
+      $('status').setAttribute(
+        'aria-label',
+        page + 1 + '장 ' + slides[page].querySelector('h2').innerText,
+      );
+      $('prev').disabled = !page;
+      $('next').disabled = page === slides.length - 1;
+      $('memo').textContent = $('note' + page).content.textContent || '이 장은 메모가 없습니다.';
+    }
+    function notes() {
+      $('memo').hidden = !$('memo').hidden;
+      $('notes').setAttribute('aria-pressed', String(!$('memo').hidden));
+      setScale();
+    }
+    async function screen() {
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+      } catch {
+        $('full').hidden = true;
+      }
+    }
+    $('prev').onclick = () => show(page - 1);
+    $('next').onclick = () => show(page + 1);
+    $('notes').onclick = notes;
+    $('full').onclick = screen;
+    if (!document.fullscreenEnabled) $('full').hidden = true;
+    window.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === ' ' && e.target.tagName === 'BUTTON') return;
+      switch (e.key.toLowerCase()) {
+        case 'arrowright':
+        case 'pagedown':
+        case ' ':
+          show(page + 1);
+          break;
+        case 'arrowleft':
+        case 'pageup':
+          show(page - 1);
+          break;
+        case 'home':
+          show(0);
+          break;
+        case 'end':
+          show(slides.length - 1);
+          break;
+        case 'n':
+          notes();
+          break;
+        case 'f':
+          screen();
+          break;
+        default:
+          return;
+      }
+      e.preventDefault();
+    });
+    new ResizeObserver(setScale).observe($('stage'));
+    show(0);
+    setScale();
+  }
+  function html(model) {
+    const c = model.colors;
+    return `<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'">
+<title>${esc(model.title)}</title><style>
+*{box-sizing:border-box;margin:0}
+body{height:100vh;height:100dvh;display:flex;flex-direction:column;background:#191919;color:white;font-family:"Gmarket Sans","Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif}
+main{flex:1;position:relative;min-height:0;overflow:hidden}
+.slide{width:1600px;height:900px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--k,0.5));color:#${c.ink};line-height:1.24}
+.slide>*{position:absolute}
+.slide p,.slide h2{display:flex;flex-direction:column;justify-content:center;white-space:pre;letter-spacing:-.017em}
+.slide table{border-collapse:collapse;table-layout:fixed;font-size:28px;white-space:nowrap}
+.slide th,.slide td{text-align:left;padding:0 18px}
+.slide th{background:#${c.ink};color:#${c.paper}}
+.slide tr:nth-child(even){background:#${c.soft}}
+.slide tr{border-bottom:2px solid #${c.rule}}
+button{font:inherit;color:inherit;background:none;min-height:44px;min-width:44px;padding:4px 12px;border:none;cursor:pointer}
+button:focus-visible{outline:2px solid white;outline-offset:-3px}button:disabled{opacity:.4;cursor:default}
+button:hover:enabled,button[aria-pressed=true]{background:#383838}
+nav{display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px;padding:6px 0}
+output{min-width:58px;text-align:center;font-variant-numeric:tabular-nums}
+#memo{background:#282828;padding:18px 6vw;overflow:auto;max-height:30vh;line-height:1.6;white-space:pre-wrap}
+@media(max-width:459px){nav{gap:0;font-size:13px}button{padding:3px 7px}}
+@page{size:1600px 900px;margin:0}
+@media print{
+html,body,main{display:block;height:auto;overflow:visible;background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+nav,#memo{display:none}
+.slide,.slide[hidden]{display:block!important;position:relative;inset:auto;transform:none;break-after:page}
+.slide:last-child{break-after:auto}
+}
+</style></head><body>
+<main id="stage" aria-label="발표">${model.slides.map((s, i) => slide(s, c, i)).join('')}</main>
+<aside id="memo" hidden aria-label="발표자 메모"></aside>
+<nav aria-label="발표 제어"><button id="prev" aria-label="이전 장" title="왼쪽 방향키">←</button><output id="status" aria-live="polite"></output><button id="next" aria-label="다음 장" title="오른쪽 방향키">→</button><button id="notes" aria-pressed="false" title="N">메모</button><button id="full" title="F">전체 화면</button></nav>
+${model.slides.map((s, i) => '<template id="note' + i + '">' + esc(s.notes) + '</template>').join('')}
+<script>(${player.toString()})();<\/script></body></html>`;
+  }
+  return { html, slide };
+});
+
+/* DOM-free renderer. Every drawing command is local. Only text nodes accept copy. */
+(function (root, factory) {
+  if (typeof module === 'object') module.exports = factory();
+  else root.Stickman = factory();
+})(globalThis, function () {
+  'use strict';
+
+  // [minimum labels, maximum labels, Korean name]
+  const layouts = {
+    flow: [3, 5, '작업 순서'],
+    hub: [3, 5, '중심과 가지'],
+    compare: [2, 2, '두 선택'],
+    matrix: [4, 4, '두 기준'],
+    relay: [2, 4, '역할 인계'],
+    stairs: [3, 4, '계단'],
+    cycle: [3, 5, '순환'],
+    funnel: [3, 4, '선별'],
+    venn: [3, 3, '교집합'],
+    timeline: [3, 5, '시간축'],
+    balance: [2, 2, '균형'],
+    change: [2, 2, '전과 후'],
+    checklist: [3, 5, '점검표'],
+    scene: [2, 3, '비유 장면'],
+  };
+  const sizes = { blog: [1600, 900], wide: [1920, 1080], square: [1080, 1080], slide: [1920, 1080] };
+  const shapes = {
+    note: 'M-34-45H11L34-22V45H-34Z M11-45V-22H34 M-18-4H17 M-18 13H17 M-18 30H3',
+    check: 'M-7-37H-41V41H41V8 M-20-3L-1 18 48-39',
+    clock: 'M0-44A44 44 0 1 0 .1-44 M0-24V0L20 10',
+    person: 'M0-47A19 19 0 1 1-.1-47 M-37 39Q-35 1 0 1T37 39Z',
+    talk: 'M-46-34H46V21H1L-22 41V21H-46Z M-26-15H23 M-26 2H7',
+    search: 'M-8-45A34 34 0 1 1-8.1-45 M16 13L49 46',
+    book: 'M0-26Q-21-43-48-36V29Q-22 23 0 40Q22 23 48 29V-36Q21-43 0-26V40',
+    folder: 'M-48-34H-12L-1-21H48V37H-48Z M-46-9H46',
+    idea: 'M-14 19C-14-1-34 1-34-18A34 34 0 0 1 34-18C34 1 14-1 14 19Z M-13 33H13 M-6 46H6',
+    pen: 'M-45 44L-39 21 25-43Q30-49 36-43L44-35Q49-30 43-24L-20 39Z M14-31L32-13 M-39 21L-20 39',
+    flag: 'M-28 45V-43Q-12-52 5-40T45-41V4Q28 17 7 5T-28 5 M-46 45H-9',
+    box: 'M-43-24L0-45 43-24V23L0 46-43 23Z M-43-24L0-3 43-24 M0-3V46 M-24-34L22-12V6',
+  };
+  const iconNames = Object.keys(shapes);
+  const poses = [
+    'stand',
+    'point',
+    'think',
+    'walk',
+    'read',
+    'review',
+    'write',
+    'sit',
+    'cheer',
+    'receive',
+    'shelve',
+    'ai',
+  ];
+  const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  const esc = (s) =>
+    s.replace(
+      /[&<>"']/g,
+      (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[c],
+    );
+  const extent = (s) =>
+    Array.from(s).reduce(
+      (sum, c) => sum + (c === ' ' ? 0.34 : /[a-z0-9]/.test(c) ? 0.63 : /[A-Z]/.test(c) ? 0.8 : 1),
+      0,
+    );
+  function copy(v, max, name) {
+    if (
+      typeof v !== 'string' ||
+      !v.trim() ||
+      /[\x00-\x1f\ufffe\uffff]/.test(v) ||
+      extent(v.trim()) > max
+    )
+      throw Error(name + '에 한 줄로 한글 ' + max + '자 이내의 문구를 넣으세요.');
+    return v.trim();
+  }
+  function validate(input) {
+    if (!input || typeof input !== 'object' || Array.isArray(input))
+      throw Error('그림 한 장을 JSON 객체로 입력하세요.');
+    const { layout, size = 'blog', labels, icons, actors, axes, focus } = input;
+    if (!own(layouts, layout) || typeof layout !== 'string')
+      throw Error('layout을 고르세요. ' + Object.keys(layouts).join(', '));
+    if (!own(sizes, size) || typeof size !== 'string')
+      throw Error('size는 blog, wide, slide, square 중 하나입니다.');
+    const [lo, hi] = layouts[layout];
+    if (!Array.isArray(labels) || labels.length < lo || labels.length > hi)
+      throw Error(
+        layout +
+          '의 labels 개수를 ' +
+          (lo === hi ? lo : lo + '~' + hi) +
+          '개로 맞추세요. 내용이 많으면 장면을 나누세요.',
+      );
+    const keys = [
+      'title',
+      'layout',
+      'labels',
+      'size',
+      'caption',
+      'description',
+      'icons',
+      'actors',
+      'focus',
+      'axes',
+      'center',
+      'note',
+    ];
+    for (const k of Object.keys(input)) if (!keys.includes(k)) throw Error('알 수 없는 항목 ' + k);
+    const useIcons = [
+      'flow',
+      'hub',
+      'compare',
+      'stairs',
+      'cycle',
+      'timeline',
+      'scene',
+      'matrix',
+      'balance',
+    ].includes(layout);
+    if (
+      icons !== undefined &&
+      (!useIcons ||
+        !Array.isArray(icons) ||
+        icons.length !== labels.length ||
+        icons.some((k) => !iconNames.includes(k)))
+    )
+      throw Error('아이콘을 쓰는 구도에는 이름표마다 하나씩 고르세요. ' + iconNames.join(', '));
+    if (
+      actors !== undefined &&
+      (!['relay', 'change', 'compare'].includes(layout) ||
+        !Array.isArray(actors) ||
+        actors.length !== labels.length ||
+        actors.some((p) => !poses.includes(p)))
+    )
+      throw Error('actors는 relay, change, compare에서 이름표 수에 맞춥니다. ' + poses.join(', '));
+    if (
+      (layout === 'matrix') !== (axes !== undefined) ||
+      (axes !== undefined && (!Array.isArray(axes) || axes.length !== 4))
+    )
+      throw Error('matrix에만 axes 네 개를 넣으세요. 왼쪽 열, 오른쪽 열, 위 행, 아래 행 순서입니다.');
+    if ((layout === 'hub') !== (input.center !== undefined))
+      throw Error('hub에만 중심 문구 center를 넣으세요.');
+    if (
+      focus !== undefined &&
+      (!Number.isInteger(focus) ||
+        focus < 1 ||
+        focus > labels.length ||
+        ![
+          'stairs',
+          'flow',
+          'relay',
+          'cycle',
+          'timeline',
+          'matrix',
+          'compare',
+          'hub',
+          'checklist',
+          'change',
+          'scene',
+        ].includes(layout))
+    )
+      throw Error('focus는 강조할 이름표의 순번입니다. 이 구도와 항목 수를 확인하세요.');
+    return {
+      layout,
+      size,
+      icons,
+      actors,
+      focus,
+      title: copy(input.title, 50, 'title'),
+      labels: labels.map((s, i) =>
+        copy(s, layout === 'checklist' ? 15 : layout === 'venn' ? 5 : 7, 'labels[' + i + ']'),
+      ),
+      caption: copy(input.caption, 69, 'caption'),
+      note: input.note === undefined ? '' : copy(input.note, 18, 'note'),
+      description: input.description === undefined ? '' : copy(input.description, 300, 'description'),
+      axes: axes?.map((s) => copy(s, 6, 'axes')),
+      center: layout === 'hub' ? copy(input.center, 7, 'center') : '',
+    };
+  }
+  function autoIcon(s, i) {
+    const dictionary = [
+      [/질문|대화|의견|회의|요청|발표/, 'talk'],
+      [/검토|조사|검색|발견|분석|탐색/, 'search'],
+      [/결정|완료|확정|마감|점검|할 일|선택|승인/, 'check'],
+      [/시기|시간|기한|날짜|분기|주차/, 'clock'],
+      [/담당|사람|친구|팀원|고객/, 'person'],
+      [/수정|편집|저술|쓰기|작성/, 'pen'],
+      [/아이디어|발상|생각|가설/, 'idea'],
+      [/보관|수집|정리|모으/, 'folder'],
+      [/독서|읽기|책|학습/, 'book'],
+      [/기록|메모|초안|문서|원고/, 'note'],
+      [/목표|출발|시작|도착/, 'flag'],
+    ];
+    return dictionary.find(([re]) => re.test(s))?.[1] || ['note', 'search', 'pen', 'folder', 'check'][i];
+  }
+
+  function render(input) {
+    const v = validate(input);
+    const { layout, labels, axes, focus } = v,
+      n = labels.length;
+    const [width, height] = sizes[v.size],
+      H = v.size === 'square' ? 1600 : 900;
+    const mid = H / 2 - 26,
+      dy = H === 1600 ? 1.34 : 1,
+      y = (t) => mid + t * dy;
+    const ink = '#141414',
+      paper = '#ffffff',
+      tint = '#ececea';
+    const parts = [];
+    const add = (s) => parts.push(s);
+    const pen = (w, fill = 'none', color = ink) =>
+      'style="fill:' +
+      fill +
+      ';stroke:' +
+      (w ? color : 'none') +
+      ';stroke-width:' +
+      w +
+      ';stroke-linecap:round;stroke-linejoin:round"';
+    const path = (d, w = 4.8, fill = 'none', color) =>
+      add('<path d="' + d + '" ' + pen(w, fill, color) + '/>');
+    const rect = (x, z, w, h, fill = paper, r = 14, l = 4.4) =>
+      add(
+        '<rect x="' +
+          x +
+          '" y="' +
+          z +
+          '" width="' +
+          w +
+          '" height="' +
+          h +
+          '" rx="' +
+          r +
+          '" ' +
+          pen(l, fill) +
+          '/>',
+      );
+    const circle = (x, z, r, fill = paper, w = 4.6) =>
+      add('<circle cx="' + x + '" cy="' + z + '" r="' + r + '" ' + pen(w, fill) + '/>');
+    const group = (x, z, k, fn) => {
+      add('<g transform="translate(' + x + ' ' + z + ') scale(' + k + ')">');
+      fn();
+      add('</g>');
+    };
+    const line = (x, z, u, t, w = 4.6) => path('M' + x + ' ' + z + 'L' + u + ' ' + t, w);
+    function text(x, z, s, sz = 44, room = 500, plain = false, align = 'middle') {
+      const fs = Math.min(plain ? sz : Math.round(sz * 1.12), Math.floor(room / (extent(s) * 1.05)));
+      if (fs < 26) throw Error('문구가 너무 깁니다. 짧게 다듬어 주세요. ' + s);
+      const family =
+        (plain ? '' : 'Gaegu, "Nanum Pen Script", ') +
+        '"Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif';
+      add(
+        '<text x="' +
+          x +
+          '" y="' +
+          (z + fs * 0.35) +
+          '" text-anchor="' +
+          align +
+          '" style="font-family:' +
+          esc(family) +
+          ';font-size:' +
+          fs +
+          'px;font-weight:' +
+          (plain ? 500 : 700) +
+          ';fill:' +
+          ink +
+          ';stroke:none">' +
+          esc(s) +
+          '</text>',
+      );
+    }
+    function arrow(x, z, u, t, w = 6) {
+      const a = Math.atan2(t - z, u - x);
+      line(x, z, u, t, w);
+      for (const da of [-0.68, 0.68])
+        line(u, t, u - 22 * Math.cos(a + da), t - 22 * Math.sin(a + da), w);
+    }
+    function icon(x, z, i, k = 1) {
+      const id = v.icons?.[i] || autoIcon(labels[i], i);
+      group(x, z, k, () => path(shapes[id], 5.3));
+    }
+    function eyes(x, z) {
+      for (const dx of [-8, 8]) circle(x + dx, z, 3.3, ink, 0);
+    }
+    // Coordinate origin is the point between the feet. Props follow the hands.
+    function actor(x, z, pose = 'stand', k = 1) {
+      group(x, z, k, () => {
+        if (pose === 'ai') {
+          path('M-21-45L-28 0M21-45L28 0M-40-96L-70-63M40-96L68-114');
+          circle(0, -85, 51, tint);
+          eyes(1, -87);
+          path('M61-135l4-12M79-124l13-6', 3.8);
+          return;
+        }
+        const lean =
+          { walk: 12, think: 6, read: 7, receive: 7, shelve: 7, review: 12, write: 11, sit: 8 }[pose] ||
+          0;
+        circle(lean, -165, 25);
+        eyes(lean + (lean ? 8 : 1), -166);
+        path('M' + lean + ' -140L0 -68');
+        if (pose === 'sit') path('M0-68H50L64 0M-36-109V-61H18M-21-61V0');
+        else path(pose === 'walk' ? 'M-56-12L-19-29 0-68 34-41 51 0' : 'M-36 0L0-68 36 0');
+        const arms = {
+          stand: 'M-45-71L0-120 45-71',
+          point: 'M-40-72L0-120 78-128',
+          think: 'M-4-84L-29-96 4-119 30-94 20-140',
+          walk: 'M-47-86L9-120 38-92 63-110',
+          read: 'M-29-76L6-122 46-85',
+          review: 'M-35-69L9-118 48-91 69-117',
+          cheer: 'M-60-172L0-120 60-172',
+          write: 'M-38-76L8-119 36-81 65-81',
+          sit: 'M7-120L44-91H85',
+          receive: 'M4-120L33-85H74M4-120L28-115 55-127',
+          shelve: 'M4-120L47-144 73-143M4-120L31-103 66-110',
+        };
+        path(arms[pose]);
+        if (pose === 'receive') {
+          rect(40, -121, 76, 33, paper, 4, 4);
+          path('M110-113H57Q49-105 57-96H110', 3);
+        } else if (pose === 'shelve') {
+          rect(91, -198, 101, 197, paper, 2, 4);
+          path(
+            'M91-102H192M110-104V-175H134V-104M135-104V-182H152V-104M155-104V-170H178V-104M111-2V-77H141V-2M145-2L156-72 176-69 165-2',
+            3.5,
+          );
+          path('M63-108L74-173 96-169 85-104Z', 4, tint);
+          line(72, -147, 91, -144, 3);
+        } else if (pose === 'read') {
+          path('M20-111L60-102 48-49 8-58Z', 4, paper);
+          path('M27-97l21 5M24-86l20 5', 3);
+        } else if (pose === 'review') {
+          line(62, -108, 81, -136, 6);
+          circle(92, -154, 23);
+          path('M82-154q1-9 10-10', 2.8);
+        } else if (pose === 'think') {
+          path('M35-202q4-19 20-11q15 8 1 20q-6 5-6 12', 4);
+          circle(50, -170, 2.8, ink, 0);
+        } else if (pose === 'write' || pose === 'sit') {
+          const b = pose === 'sit' ? -87 : -78;
+          path('M35 ' + b + 'h96l17-57H92L75 ' + b, 4, paper);
+          path('M-63 ' + (b + 4) + 'H162M-50 ' + (b + 4) + 'V0M142 ' + (b + 4) + 'V0', 4.7);
+        } else if (pose === 'cheer') path('M-34-200l-11-13M0-207V-223M34-200l11-13', 3.5);
+      });
+    }
+    const shade = (i, last = true) => (i + 1 === (focus || (last ? n : 0)) ? tint : paper);
+    const spread = (i, a, b) => a + ((b - a) * i) / (n - 1);
+    rect(0, 0, 1600, H, paper, 0, 0);
+    if (v.note)
+      text(
+        layout === 'scene' ? 420 : 800,
+        H === 1600 ? 136 : 48,
+        v.note,
+        38,
+        layout === 'scene' ? 664 : 1250,
+      );
+    switch (layout) {
+      case 'stairs': {
+        const w = 1400 / n,
+          bottom = y(275);
+        for (let i = 0; i < n; i++) {
+          const x = 100 + i * w,
+            top = y(115 - (i * 274) / (n - 1));
+          rect(x, top, w, bottom - top, shade(i), 0);
+          text(x + w / 2, top + 65, labels[i], 46, w - 36);
+          icon(x + w * 0.65, top - 78, i, 1.18);
+          if (!i) actor(x + w * 0.26, top - 2, 'walk', 1.04);
+          if (i === n - 1) {
+            line(x + w * 0.31, top - 3, x + w * 0.31, top - 123);
+            path('M' + (x + w * 0.31) + ' ' + (top - 122) + 'q25-15 57 3v37q-28-16-57-2Z', 4, ink);
+          }
+        }
+        break;
+      }
+      case 'flow':
+      case 'relay':
+      case 'change': {
+        const flow = layout === 'flow',
+          r = n === 2 ? 390 : n === 3 ? 267 : 194,
+          gap = (1600 - 2 * r) / (n - 1);
+        const scale = v.actors?.includes('shelve')
+          ? 1
+          : v.actors?.some((p) => ['write', 'sit', 'receive'].includes(p))
+            ? 1.08
+            : n === 2
+              ? 1.48
+              : n === 3
+                ? 1.29
+                : 1.08;
+        for (let i = 0; i < n; i++) {
+          const x = r + i * gap,
+            b = y(43),
+            t = flow ? 96 : 132;
+          if (i < n - 1) arrow(x + t + 18, mid - 50, x + gap - t - 18, mid - 50);
+          if (flow) {
+            rect(x - 91, mid - 140, 182, 182, shade(i), 25);
+            icon(x, mid - 49, i, 1.16);
+            if (!i) actor(x - 39, mid - 142, 'point', 0.77);
+          } else {
+            const pose =
+              v.actors?.[i] ||
+              (layout === 'change'
+                ? ['think', 'cheer'][i]
+                : /^(?:AI|인공지능)/i.test(labels[i])
+                  ? 'ai'
+                  : ['read', 'review', 'point', 'stand'][i]);
+            const k =
+              pose === 'shelve' ? 1 : ['write', 'sit'].includes(pose) ? Math.min(1.09, scale) : scale;
+            actor(
+              x -
+                (pose === 'shelve'
+                  ? 72
+                  : ['write', 'sit'].includes(pose)
+                    ? 50
+                    : ['review', 'receive'].includes(pose)
+                      ? 24
+                      : 0) *
+                  k,
+              b,
+              pose,
+              k,
+            );
+            line(x - 117, b + 4, x + 117, b + 4, 3.4);
+          }
+          if (!flow && shade(i) === tint) rect(x - gap * 0.44, y(140) - 42, gap * 0.88, 84, tint, 42, 0);
+          text(x, y(140), labels[i], 52, Math.min(gap * 0.82, 472));
+        }
+        break;
+      }
+      case 'hub':
+      case 'cycle': {
+        const orbit = layout === 'cycle',
+          radiusY = 237 * dy;
+        const points = labels.map((_, i) => {
+          const a = (2 * Math.PI * i) / n - Math.PI / 2;
+          return [800 + 548 * Math.cos(a), mid + radiusY * Math.sin(a)];
+        });
+        points.forEach(([x, z], i) => {
+          if (!orbit) return line(800, mid, x, z, 3.4);
+          const [u, t] = points[(i + 1) % n],
+            dx = u - x,
+            dz = t - z;
+          const f = Math.min(182 / Math.abs(dx), 119 / Math.abs(dz));
+          arrow(x + dx * f, z + dz * f, u - dx * f, t - dz * f, 5.5);
+        });
+        if (orbit) actor(768, mid + 85, 'review', 0.98);
+        else {
+          rect(610, mid - 57, 380, 114, tint, 57);
+          text(800, mid, v.center, 49, 333);
+        }
+        points.forEach(([x, z], i) => {
+          rect(x - 149, z - 90, 298, 180, shade(i, orbit), 29);
+          icon(x, z - 30, i, 0.76);
+          text(x, z + 49, labels[i], 40, 259);
+        });
+        break;
+      }
+      case 'compare': {
+        line(800, y(-252), 800, y(252), 3);
+        for (let i = 0; i < 2; i++) {
+          const x = i ? 1150 : 450;
+          const wide = v.actors?.some((p) => ['shelve', 'sit', 'write'].includes(p));
+          actor(
+            x - (wide ? 167 : 111),
+            y(45),
+            v.actors?.[i] || ['think', 'point'][i],
+            wide ? 1.03 : 1.23,
+          );
+          rect(x + 50, y(45) - 167, 172, 167, shade(i), 21);
+          icon(x + 136, y(45) - 83, i, 1.12);
+          text(x, y(158), labels[i], 53, 540);
+        }
+        break;
+      }
+      case 'matrix': {
+        const w = 495,
+          h = 222 * dy,
+          a = 466,
+          b = mid - h + 52;
+        for (let i = 0; i < 4; i++) {
+          const x = a + (i % 2) * w,
+            z = b + Math.floor(i / 2) * h;
+          rect(x, z, w, h, shade(i, false), 0, 4);
+          if (i < 2) text(x + w / 2, b - 74, axes[i], 39, w - 32);
+          if (i % 2 === 0) text(278, z + h / 2, axes[2 + i / 2], 39, 280);
+          icon(x + w / 2, z + h / 2 - 34, i, 0.86);
+          text(x + w / 2, z + h / 2 + 58, labels[i], 46, w - 32);
+        }
+        break;
+      }
+      case 'venn': {
+        const r = 326,
+          d = 176;
+        for (const x of [800 - d, 800 + d]) circle(x, mid, r, 'none');
+        path(
+          'M800 ' +
+            (mid - Math.sqrt(r * r - d * d)) +
+            'a326 326 0 0 1 0 ' +
+            2 * Math.sqrt(r * r - d * d) +
+            'a326 326 0 0 1 0 ' +
+            -2 * Math.sqrt(r * r - d * d) +
+            'Z',
+          4.6,
+          tint,
+        );
+        text(472, mid, labels[0], 46, 260);
+        text(800, mid, labels[1], 46, 230);
+        text(1128, mid, labels[2], 46, 260);
+        actor(153, mid + 201, 'point', 1.17);
+        break;
+      }
+      case 'funnel': {
+        const h = (472 * dy) / (n - 1);
+        for (let i = 0; i < n - 1; i++) {
+          const z = y(-266) + i * h,
+            w = 562 - (294 * i) / (n - 1),
+            e = w - 294 / (n - 1);
+          path(
+            'M' +
+              (800 - w) +
+              ' ' +
+              z +
+              'h' +
+              2 * w +
+              'L' +
+              (800 + e) +
+              ' ' +
+              (z + h - 16) +
+              'h' +
+              -2 * e +
+              'Z',
+            4.4,
+          );
+          text(800, z + h / 2 - 9, labels[i], 47, 536);
+        }
+        rect(542, y(252) - 48, 516, 99, tint, 46);
+        text(800, y(252), labels[n - 1], 45, 464);
+        actor(161, y(44), 'point', 1.2);
+        break;
+      }
+      case 'timeline': {
+        arrow(92, mid, 1500, mid, 5);
+        labels.forEach((s, i) => {
+          const x = spread(i, 219, 1381),
+            side = i % 2 ? 1 : -1;
+          line(x, mid, x, y(side * 94), 3.5);
+          circle(x, mid, 16, shade(i) === tint ? ink : paper);
+          icon(x, y(side * 155), i);
+          text(x, y(side * 255), s, 43, 319);
+        });
+        break;
+      }
+      case 'balance': {
+        const z = y(-107);
+        path('M698 ' + y(251) + 'L800 ' + z + 'L902 ' + y(251) + 'Z', 5, tint);
+        line(353, z, 1247, z, 8);
+        circle(800, z, 18, paper, 5);
+        for (let i = 0; i < 2; i++) {
+          const x = i ? 1247 : 353,
+            b = z + 234;
+          path('M' + (x - 190) + ' ' + b + 'L' + x + ' ' + z + 'L' + (x + 190) + ' ' + b + 'Z', 4);
+          path('M' + (x - 190) + ' ' + b + 'q190 136 380 0Z', 5, paper);
+          icon(x, b - 80, i, 1.04);
+          text(x, b + 139, labels[i], 47, 456);
+        }
+        break;
+      }
+      case 'checklist': {
+        actor(319, y(145), 'review', 1.66);
+        const h = Math.min(163, 579 / n) * dy;
+        labels.forEach((s, i) => {
+          const z = mid + (i - (n - 1) / 2) * h;
+          rect(594, z - 32, 64, 64, shade(i, false), 10);
+          if (i + 1 === focus) path('M606 ' + z + 'l20 19 43-58', 7);
+          text(718, z, s, 45, 733, false, 'start');
+        });
+        break;
+      }
+      case 'scene': {
+        const base = y(142);
+        line(118, base, 1482, base, 4.6);
+        actor(717, base - 2, 'sit', 1.72);
+        const coords = [
+          [325, base - 107],
+          [1305, base - 108],
+          [1029, base - 361],
+        ];
+        labels.forEach((s, i) => {
+          const [x, z] = coords[i];
+          icon(x, z, i, 1.85);
+          if (i === 2) {
+            line(x - 144, z + 97, x + 104, z + 97);
+            line(x - 123, z + 97, x - 123, z + 126);
+          }
+          if (i + 1 === focus) path('M' + (x + 103) + ' ' + (z - 75) + 'l28-19m-18 49 34-4', 5);
+          text(x, z - (i === 2 ? 120 : 142), s, 42, i === 1 ? 280 : 400);
+        });
+        break;
+      }
+    }
+    const cap = v.caption;
+    if (v.size !== 'slide') {
+      if (extent(cap) > 43) {
+        const words = cap.split(' '),
+          halfway = extent(cap) / 2;
+        let left = '';
+        while (words.length > 1 && extent(left) < halfway) left += (left ? ' ' : '') + words.shift();
+        if (!left || extent(left) > 44 || extent(words.join(' ')) > 44)
+          throw Error('caption을 줄이거나 중간에 띄어쓰기를 넣어 주세요.');
+        text(800, H - 88, left, 32, 1460, true);
+        text(800, H - 43, words.join(' '), 32, 1460, true);
+      } else text(800, H - 68, cap, 33, 1460, true);
+    }
+    let relation = labels.join(' → ');
+    if (layout === 'cycle') relation += ' → ' + labels[0];
+    if (layout === 'hub') relation = v.center + '의 가지는 ' + labels.join(', ');
+    if (layout === 'venn') relation = labels[0] + ' · ' + labels[2] + '의 공통점은 ' + labels[1];
+    if (layout === 'matrix')
+      relation = labels
+        .map((s, i) => axes[i % 2] + ' / ' + axes[2 + Math.floor(i / 2)] + ' = ' + s)
+        .join(', ');
+    if (['scene', 'balance', 'compare', 'checklist'].includes(layout)) relation = labels.join(' · ');
+    const description = [v.description, relation, focus && '강조 항목 ' + labels[focus - 1], v.note, cap]
+      .filter(Boolean)
+      .map((t, i, a) => (i === a.length - 1 || /[.!?。]$/.test(t) ? t : t + '.'))
+      .join(' ');
+    const svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="' +
+      width +
+      '" height="' +
+      height +
+      '" viewBox="0 0 1600 ' +
+      H +
+      '" style="max-width:100%;height:auto" role="img" lang="ko" aria-label="' +
+      esc(v.title) +
+      '"><title>' +
+      esc(v.title) +
+      '</title><desc>' +
+      esc(description) +
+      '</desc>\n' +
+      parts.join('\n') +
+      '\n</svg>';
+    return { svg, description, width, height, title: v.title };
+  }
+  return { layouts, sizes, iconNames, poses, render, validate };
+});
+
+</script>
+<script>
+const samples = {"deck": {"title": "회의가 끝나면 누가 움직일까", "audience": "처음 회의를 진행하는 팀장", "theme": "clay", "slides": [{"type": "cover", "section": "팀장 워크숍", "title": "회의가 끝나면\n누가 움직일까", "body": "다음 행동이 보이는 회의록 쓰기", "notes": "최근 회의에서 결정한 일을 누가 맡았는지 떠올려 보세요."}, {"type": "compare", "section": "기록", "title": "담당자와 기한이 있어야 다음 행동이 보인다", "items": [["기존 메모", "신청서 문구를 고치기로 했다."], ["바꾼 메모", "운영팀장이 금요일까지 신청서 첫 문장을 고친다."]], "takeaway": "다음 회의에서 완료 여부를 물을 수 있는 문장으로 쓴다", "notes": "두 문장을 읽고 누구에게 언제 질문할 수 있는지 말해 보세요."}, {"type": "steps", "section": "진행", "title": "회의를 마치기 전에 세 가지를 묻는다", "items": [["무엇을", "완료한 모습을 그릴 수 있는 동사로 쓴다."], ["누가", "결과를 공유할 사람을 정한다."], ["언제까지", "담당자가 가능한 날짜를 답한다."]], "takeaway": "진행자가 소리 내어 읽고 담당자가 맞는지 확인한다", "notes": "참석자 한 명이 담당자를 맡아 실제로 답해 봅니다."}, {"type": "bar", "section": "점검", "title": "이 회의록에서는 기한을 가장 자주 빠뜨렸다", "labels": ["할 일 누락", "담당자 누락", "기한 누락"], "values": [1, 3, 6], "unit": "건", "example": true, "source": "워크숍 연습용 회의록 10건 · 항목별 중복 집계", "takeaway": "다음 회의에서는 종료 전에 기한부터 다시 읽는다", "notes": "실제 팀의 성과 자료가 아닙니다. 한 회의록에서 여러 항목이 누락될 수 있습니다."}, {"type": "practice", "section": "실습", "title": "이 메모를 함께 고쳐 봅시다", "body": "다음 주에 행사 안내문을\n다시 보기로 했다.", "items": [["먼저", "검토할 부분을 하나 고르세요."], ["둘이서", "담당자와 기한을 정하세요."], ["마지막", "수정한 한 문장을 읽어 주세요."]], "notes": "예시 답안은 ‘행사 담당자가 화요일까지 안내문의 약도를 확인한다’입니다."}, {"type": "closing", "section": "마무리", "title": "다음 회의가 끝나기 전에\n한 문장을 남겨 보세요", "body": "누가, 언제까지, 무엇을 할까요?", "notes": "각자 다음 회의에 가져갈 문장을 적고 질문을 받습니다."}]}, "ink": [{"layout": "stairs", "title": "누가 언제까지 할지 정하는 회의", "labels": ["메모", "할 일", "담당자", "기한"], "icons": ["note", "check", "person", "clock"], "caption": "할 일에 담당자와 기한을 더하면 다음 회의에서 진행 상황을 확인할 수 있다"}, {"layout": "flow", "title": "작은 전시를 여는 순서", "labels": ["기획", "작품 수집", "배치", "소개 글", "개막"], "icons": ["idea", "folder", "box", "pen", "flag"], "caption": "전하고 싶은 이야기부터 정하고 작품을 고른다"}, {"layout": "compare", "title": "두 가지 읽기", "labels": ["혼자 읽기", "함께 토론"], "icons": ["book", "talk"], "actors": ["read", "point"], "caption": "같은 책에서 서로 다른 질문을 발견한다"}, {"layout": "cycle", "title": "글 한 편을 다듬는 과정", "labels": ["초안", "검토", "수정", "낭독"], "icons": ["note", "search", "pen", "talk"], "caption": "소리 내어 읽다가 막힌 곳은 초안으로 돌아가 고친다"}, {"layout": "hub", "title": "기획자가 모으는 자료", "center": "전시 기획", "labels": ["작품", "도면", "예산", "일정", "관객 의견"], "icons": ["box", "note", "folder", "clock", "talk"], "caption": "관객과 공간을 함께 생각하며 전시를 설계한다"}, {"layout": "relay", "title": "소식지 편집 역할", "labels": ["기자", "AI 도우미", "편집자"], "actors": ["write", "ai", "review"], "caption": "기자가 쓴 원고를 AI가 정리하고 편집자가 근거를 확인한다"}, {"layout": "venn", "title": "함께 질문하는 독서 모임", "labels": ["독서", "질문", "토론"], "caption": "독서에서 시작한 질문이 토론의 주제가 된다"}, {"layout": "checklist", "title": "행사 전날 점검", "labels": ["참석자 수 확인", "마이크 시험", "안내 표지 부착", "좌석 배치 확인"], "focus": 2, "caption": "발표자가 설 자리에서 마이크를 시험한다"}, {"layout": "funnel", "title": "다음 글감 고르기", "labels": ["메모 모음", "비슷한 주제", "독자의 질문", "글감 하나"], "caption": "질문 하나에 답할 수 있을 만큼 주제를 좁힌다"}, {"layout": "change", "title": "막막했던 첫 문장", "labels": ["질문을 고민", "첫 문장 완성"], "caption": "친구의 질문에 답하다 보니 첫 문장이 나왔다"}, {"layout": "timeline", "title": "동네 도서관 행사 준비", "labels": ["한 달 전", "일주일 전", "전날", "당일", "다음 날"], "icons": ["idea", "talk", "check", "flag", "note"], "caption": "행사가 끝난 다음 날에는 관객의 의견을 기록한다"}, {"layout": "matrix", "title": "자료의 쓰임에 따른 정리", "axes": ["개인용", "공유용", "작업 중", "완료"], "labels": ["메모", "초안", "보관본", "배포본"], "icons": ["pen", "note", "folder", "book"], "focus": 4, "caption": "함께 읽을 최종 원고는 배포본으로 구분한다"}, {"layout": "balance", "title": "속도와 정확성", "labels": ["작성 시간", "근거 확인"], "icons": ["clock", "search"], "caption": "작성 시간을 줄여도 근거를 확인할 시간은 남겨 둔다"}, {"layout": "scene", "title": "책상 위의 작은 편집실", "labels": ["참고서", "초안", "보관함"], "icons": ["book", "note", "folder"], "caption": "자주 보는 책과 작업 중인 원고는 손 닿는 곳에 둔다"}]};
+'use strict';
+const $ = (id) => document.getElementById(id);
+const deck = structuredClone(samples.deck),
+  drawings = structuredClone(samples.ink);
+const images = Object.create(null);
+const indices = [0, 0];
+let isInk = false,
+  valid = false,
+  result;
+const list = () => (isInk ? drawings : deck.slides);
+const index = () => indices[Number(isInk)];
+const current = () => list()[index()];
+const options = (el, choices, value) => {
+  el.replaceChildren(...choices.map(([k, v]) => new Option(v, k)));
+  el.value = value;
+};
+const names = {
+  section: '구역',
+  title: '제목',
+  body: '본문',
+  takeaway: '한 줄 결론',
+  notes: '발표자 메모',
+  caption: '캡션',
+  center: '중심어',
+  unit: '단위',
+  source: '출처',
+  alt: '그림 설명',
+};
+function feedback(s, bad = false) {
+  $('feedback').textContent = s;
+  $('feedback').classList.toggle('error', bad);
+}
+function update() {
+  try {
+    if (isInk) {
+      result = Stickman.render(current());
+      $('drawing').innerHTML = result.svg;
+      feedback(result.width + ' × ' + result.height + '  ·  ' + result.description);
+    } else {
+      deck.title = deck.slides[0].title.replace(/\n/g, ' ');
+      const model = Lecture.compile(deck, images);
+      result = LectureWeb.html(model);
+      const preview = LectureWeb.html({ ...model, slides: [model.slides[index()]] });
+      $('frame').srcdoc = preview.replace(
+        '</head>',
+        '<style>nav{display:none}body{background:white}</style></head>',
+      );
+      feedback(
+        '총 ' +
+          deck.slides.length +
+          '장  ·  저장한 HTML에서 방향키로 이동하고 N 키로 발표자 메모를 볼 수 있습니다.',
+      );
+    }
+    valid = true;
+  } catch (e) {
+    valid = false;
+    feedback('마지막으로 유효한 미리보기를 표시합니다. ' + e.message, true);
+  }
+  for (const id of ['save', 'attach', 'png', 'json']) $(id).disabled = !valid;
+}
+function field(label, obj, key, long = false, numeric = false) {
+  const row = document.createElement('label');
+  row.textContent = label;
+  const input = document.createElement(long ? 'textarea' : 'input');
+  if (long) input.rows = 2;
+  input.value = obj[key] ?? '';
+  if (numeric) input.inputMode = 'decimal';
+  input.addEventListener('input', () => {
+    obj[key] = numeric ? (input.value.trim() === '' ? null : Number(input.value)) : input.value;
+    if (!input.value && ['notes', 'source', 'takeaway', 'section'].includes(key)) delete obj[key];
+    update();
+  });
+  row.append(input);
+  $('fields').append(row);
+}
+function select(i) {
+  indices[Number(isInk)] = (i + list().length) % list().length;
+  const q = current();
+  $('reset').textContent = q.type === 'figure' ? '삽화 장 삭제' : '예시 복원';
+  $('slides').setAttribute('aria-pressed', String(!isInk));
+  $('ink').setAttribute('aria-pressed', String(isInk));
+  $('frame').hidden = isInk;
+  $('drawing').hidden = !isInk;
+  $('png').hidden = $('attach').hidden = !isInk;
+  $('save').textContent = isInk ? 'SVG 저장' : '발표 HTML 저장';
+  $('json').hidden = !isInk && !!images['illustration.png'];
+  $('editTitle').textContent = isInk ? '삽화 문구' : '슬라이드 문구';
+  options(
+    $('picker'),
+    list().map((s, j) => [
+      j,
+      String(j + 1).padStart(2, '0') +
+        '   ' +
+        (isInk ? Stickman.layouts[s.layout][2] : Lecture.types[s.type]),
+    ]),
+    index(),
+  );
+  options(
+    $('mode'),
+    isInk
+      ? [
+          ['blog', '블로그'],
+          ['wide', '와이드'],
+          ['square', '정사각형'],
+        ]
+      : [
+          ['clay', '테라코타'],
+          ['sea', '청록'],
+          ['mono', '흑백'],
+        ],
+    isInk ? q.size || 'blog' : deck.theme,
+  );
+  $('fields').replaceChildren();
+  for (const k of ['section', 'title', 'body', 'center'])
+    if (k in q) field(names[k], q, k, k === 'body' || (k === 'title' && !isInk));
+  q.axes?.forEach((s, j) => field(['왼쪽 열', '오른쪽 열', '위 행', '아래 행'][j], q.axes, j));
+  q.labels?.forEach((s, j) => {
+    field('이름표 ' + (j + 1), q.labels, j);
+    if (q.values) field('값 ' + (j + 1), q.values, j, false, true);
+  });
+  q.items?.forEach((pair, j) => {
+    field('항목 ' + (j + 1), pair, 0);
+    field('설명 ' + (j + 1), pair, 1, true);
+  });
+  for (const k of ['unit', 'caption', 'takeaway', 'alt', 'source', 'notes'])
+    if (k in q) field(names[k], q, k, k !== 'unit');
+  $('fields').scrollTop = 0;
+  update();
+}
+function toggle(ink) {
+  isInk = ink;
+  select(index());
+}
+$('ink').onclick = () => toggle(true);
+$('slides').onclick = () => toggle(false);
+$('picker').onchange = (e) => select(+e.target.value);
+$('back').onclick = () => select(index() - 1);
+$('forward').onclick = () => select(index() + 1);
+$('mode').onchange = (e) => {
+  if (isInk) current().size = e.target.value;
+  else deck.theme = e.target.value;
+  update();
+};
+$('reset').onclick = () => {
+  if (isInk) drawings[index()] = structuredClone(samples.ink[index()]);
+  else if (current().type === 'figure') {
+    deck.slides.splice(index(), 1);
+    delete images['illustration.png'];
+  } else {
+    deck.slides[index()] = structuredClone(samples.deck.slides.find((s) => s.type === current().type));
+  }
+  select(index());
+};
+function save(name, body, type) {
+  const link = document.createElement('a');
+  const u = URL.createObjectURL(body instanceof Blob ? body : new Blob([body], { type }));
+  link.href = u;
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 15000);
+}
+$('save').onclick = () => {
+  if (!valid) return;
+  if (isInk) save(current().layout + '.svg', result.svg, 'image/svg+xml');
+  else save('lecture.html', result, 'text/html');
+};
+$('json').onclick = () =>
+  save(
+    isInk ? 'illustration.json' : 'lecture.json',
+    JSON.stringify(isInk ? current() : deck, null, 2),
+    'application/json',
+  );
+async function canvas(figure) {
+  const img = new Image(),
+    url = URL.createObjectURL(new Blob([figure.svg], { type: 'image/svg+xml;charset=utf-8' }));
+  try {
+    img.src = url;
+    await img.decode();
+    const c = document.createElement('canvas');
+    c.width = figure.width;
+    c.height = figure.height;
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return c;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+$('png').onclick = async () => {
+  try {
+    const name = current().layout;
+    (await canvas(result)).toBlob((blob) =>
+      blob ? save(name + '.png', blob) : feedback('PNG 저장에 실패했습니다.', true),
+    );
+  } catch (e) {
+    feedback(e.message, true);
+  }
+};
+$('attach').onclick = async () => {
+  try {
+    const q = structuredClone(current());
+    const fig = Stickman.render({ ...q, size: 'slide' });
+    const c = await canvas(fig);
+    const picture = { data: c.toDataURL(), w: c.width, h: c.height };
+    const item = {
+      type: 'figure',
+      section: '삽화',
+      title: q.title,
+      image: 'illustration.png',
+      alt: fig.description,
+      body: q.caption,
+    };
+    const existing = deck.slides.findIndex((s) => s.type === 'figure');
+    const j = existing < 0 ? deck.slides.length - 1 : existing;
+    const next = [...deck.slides];
+    next.splice(j, existing < 0 ? 0 : 1, item);
+    Lecture.compile({ ...deck, slides: next }, { 'illustration.png': picture });
+    deck.slides = next;
+    images['illustration.png'] = picture;
+    indices[0] = j;
+    toggle(false);
+    feedback(
+      '마무리 앞에 삽화 한 장을 넣었습니다. 다시 넣으면 이 그림이 바뀝니다. 발표 HTML에 그림도 함께 저장됩니다.',
+    );
+  } catch (e) {
+    feedback(e.message, true);
+  }
+};
+toggle(false);
+
+</script>
+</body>
+</html>

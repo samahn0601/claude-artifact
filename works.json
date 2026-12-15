@@ -1,6 +1,10 @@
 {
   "categories": [
     {
+      "id": "skills",
+      "name": "실행 스킬"
+    },
+    {
       "id": "design-systems",
       "name": "디자인 시스템"
     },
@@ -14,6 +18,50 @@
     }
   ],
   "works": [
+    {
+      "id": "terracotta-slides",
+      "category": "skills",
+      "title": "테라코타 강의 슬라이드",
+      "summary": "강의 원고에서 HTML, 편집 가능한 PPTX와 PDF를 만듭니다.",
+      "published": "2026-12-15",
+      "version": "v2",
+      "path": "skills/terracotta-slides/",
+      "previews": [
+        "examples/studio.png"
+      ],
+      "covers": [
+        "examples/studio.png"
+      ],
+      "tags": [
+        "강의",
+        "PPTX",
+        "HTML"
+      ],
+      "download": "downloads/terracotta-slides-v2.zip",
+      "install": "README.md"
+    },
+    {
+      "id": "stickman-svg",
+      "category": "skills",
+      "title": "스틱맨 개념 삽화",
+      "summary": "관계를 고르고 이름표를 바꿔 SVG와 PNG를 만듭니다.",
+      "published": "2026-12-15",
+      "version": "v2",
+      "path": "skills/stickman-svg/",
+      "previews": [
+        "examples/ink.png"
+      ],
+      "covers": [
+        "examples/ink.png"
+      ],
+      "tags": [
+        "삽화",
+        "SVG",
+        "PNG"
+      ],
+      "download": "downloads/stickman-svg-v2.zip",
+      "install": "README.md"
+    },
     {
       "id": "hongs-slide-b",
       "category": "design-systems",

@@ -1,0 +1,4 @@
+interface:
+  display_name: "테라코타 강의 슬라이드"
+  short_description: "강의 원고를 HTML과 편집 가능한 PPTX로 구성합니다"
+  default_prompt: "$terracotta-slides 신입 팀장에게 회의 진행법을 가르치는 5장짜리 실습 강의를 만들어 줘."

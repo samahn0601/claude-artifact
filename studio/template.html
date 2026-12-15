@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src 'self' blob:; base-uri 'none'">
+<title>슬라이드와 삽화 · 두 스킬 체험판</title>
+<style>
+/* STUDIO_CSS */
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><svg viewBox="0 0 50 42" width="42" height="38" aria-hidden="true">
+    <path d="M2 10L30 2L40 33L12 41Z" fill="#a43b24"/>
+    <path d="M14 6H46V38H14Z" fill="#272522"/>
+    <circle cx="30" cy="22" r="8" fill="#fbf9f5"/>
+  </svg><span>슬라이드와 삽화</span></div>
+  <a href="https://github.com/samahn0601/claude-artifact" rel="noreferrer" target="_blank">GitHub ↗</a>
+</header>
+<main>
+  <div class="switch" role="group" aria-label="스킬 선택">
+    <button id="slides" aria-pressed="true">강의 슬라이드</button>
+    <button id="ink" aria-pressed="false">스틱맨 삽화</button>
+  </div>
+  <div class="workspace">
+    <article>
+      <div class="bar">
+        <button id="back" aria-label="이전 예시">←</button>
+        <select id="picker" aria-label="예시 선택"></select>
+        <button id="forward" aria-label="다음 예시">→</button>
+        <select id="mode" aria-label="색상 또는 크기"></select>
+      </div>
+      <div id="display">
+        <iframe title="발표 미리보기" id="frame" sandbox="allow-scripts"></iframe>
+        <div id="drawing" hidden></div>
+      </div>
+      <div id="actions">
+        <button class="primary" id="save">발표 HTML 저장</button>
+        <button id="png">PNG 저장</button>
+        <button id="attach">발표에 넣기</button>
+        <button id="json">원고 저장</button>
+      </div>
+      <p id="feedback" role="status"></p>
+    </article>
+    <aside>
+      <div class="aside-head"><h1 id="editTitle">문구 편집</h1><button id="reset">예시 복원</button></div>
+      <div id="fields"></div>
+    </aside>
+  </div>
+</main>
+<footer>
+  <div>수정한 내용은 이 창에만 남습니다. 닫기 전에 파일을 저장하세요.</div>
+  <div class="links">
+  <a href="https://github.com/samahn0601/claude-artifact/raw/main/downloads/terracotta-slides-v2.zip">슬라이드 스킬 ZIP ↓</a>
+  <a href="https://github.com/samahn0601/claude-artifact/raw/main/downloads/stickman-svg-v2.zip">삽화 스킬 ZIP ↓</a>
+  </div>
+</footer>
+<script>
+/* LIBRARIES */
+</script>
+<script>
+const samples = /* SAMPLES */;
+/* STUDIO_JS */
+</script>
+</body>
+</html>
